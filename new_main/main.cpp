@@ -108,6 +108,7 @@ int main(void)
 
                 if (elapsed < 3) {
                     printf("斑马线停车中 (%lds)\n", elapsed);
+                    imgProcess.showCrosswalkText();
                     stopFlag = true;
                 } 
                 else if (elapsed >= 3 && elapsed <= 60) {
@@ -123,6 +124,7 @@ int main(void)
             else{
                 stopFlag = false;
             }
+
             servoControl.servoControl(mLine);
             // std::cout << "stopFlag: " << stopFlag << std::endl;
             if (readFlag(showImg_file)) {

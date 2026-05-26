@@ -18,6 +18,7 @@ public:
     void getBorder1(cv::Mat &binarizeImg, std::vector<int> &lLine, std::vector<int> &rLine, std::vector<int> &mLine);
     void drawLine(cv::Mat &img, std::vector<int> &line, const cv::Scalar &color);
     void showImg(cv::Mat &binarizedFrame, std::vector<int> &lLine, std::vector<int> &rLine, std::vector<int> &mLine);
+    void showCrosswalkText();
 
 private:
     bool enableImgCorrect = false;
