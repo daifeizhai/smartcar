@@ -45,7 +45,7 @@ void controlMain()
         }
         mortorEN.setValue(1);
     } else {
-        printf("停车");
+        printf("");
         for (int i = 0; i < 2; ++i) {
             motorController[i]->updateduty(0);
         }
@@ -85,7 +85,7 @@ void ControlMain()
         }
         mortorEN.setValue(1);
     } else {
-        printf("停车");
+        printf("");
         for (int i = 0; i < 2; ++i) {
             motorController[i]->updateduty(0);
         }

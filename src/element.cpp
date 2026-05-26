@@ -22,7 +22,7 @@ bool Element::find_circle_and_inner_contours(
     cv::Mat hsvImg, mask;
     cv::cvtColor(img, hsvImg, cv::COLOR_BGR2HSV);
     //  自己调整阈值
-    inRange(hsvImg, cv::Scalar(0, 0, 81), cv::Scalar(179, 245, 255), mask);
+    inRange(hsvImg, cv::Scalar(0, 0, 90), cv::Scalar(179, 160, 255), mask);
     // 根据选取的阈值决定要不要取反
     // cv::bitwise_not(mask, mask);
 
@@ -84,7 +84,7 @@ bool Element::find_circle_and_inner_contours(
         results.push_back(circle_result);
     }
     if (results.size() == 1) {
-        // std::cout << "直行标志" << std::endl;
+        std::cout << "直行标志" << std::endl;
         return true;
     } else {
         return false;
@@ -143,15 +143,17 @@ bool Element::findSidewalk(cv::Mat &frame,
     cv::Mat hsvImage;
     cvtColor(frame, hsvImage, cv::COLOR_BGR2HSV);
 
+
+
     // 定义白色的HSV范围（可能需要根据实际情况调整）
-    cv::Scalar lowerWhite(0, 0, 190);
-    cv::Scalar upperWhite(179, 35, 255);
+    cv::Scalar lowerWhite(0, 0, 210);
+    cv::Scalar upperWhite(179, 25, 255);
 
     // 创建白色区域的掩膜
     cv::Mat whiteMask;
     inRange(hsvImage, lowerWhite, upperWhite, whiteMask);
 
-    cv::Mat kernel = getStructuringElement(cv::MORPH_RECT, cv::Size(2, 2));
+    cv::Mat kernel = getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
     morphologyEx(whiteMask, whiteMask, cv::MORPH_OPEN, kernel);
     morphologyEx(whiteMask, whiteMask, cv::MORPH_CLOSE, kernel);
 
@@ -218,7 +220,7 @@ bool Element::findCross1(cv::Mat &frame,
         float ratio = (float)rect.width / rect.height;
         // std::cout << "Aspect ratio: " << ratio << std::endl;
         if (rect.x < lLine[rect.y] - 10 || rect.x + rect.width > rLine[rect.y] + 10) {
-            continue; 
+            continue;
         }
 
         if (ratio > 0.5 && ratio < 2.5) 
@@ -349,7 +351,6 @@ bool Element::findCross(cv::Mat &frame,
         {
             return 0;
         }
-            return 0;
 
         if (width.at(j) <= WIDTH_THRESHOLD)
         {

@@ -34,7 +34,7 @@ public:
 
     bool findSidewalk(
                     cv::Mat &frame,
-                    double min_area = 10.0);    
+                    double min_area = 15.0);    
 
     std::vector<cv::Rect> crossRect;
 

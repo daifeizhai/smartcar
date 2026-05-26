@@ -34,7 +34,7 @@ int newWidth, newHeight;
 int fb;
 // 创建帧缓冲区
 uint16_t* fb_buffer;
-PwmController servo(1, 0);
+PwmController servo(2, 0);
 GPIO mortorEN(73);
 MotorController* motorController[2] = { nullptr, nullptr };
 bool cross_mark = 0;

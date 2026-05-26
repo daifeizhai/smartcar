@@ -85,9 +85,9 @@ int main(void)
             // imgProcess.getBorder1(binarizeImg, lLine, rLine, mLine);
 
             // 自己选择是否打开
-            // if (element.find_circle_and_inner_contours(img)) {
-            //     // std::cout << "Found a circle with " << element.circleResult.inner_contours.size() << " inner contours." << std::endl;
-            // }
+            if (element.find_circle_and_inner_contours(img)) {
+                 std::cout << "Found a circle with inner contours." << std::endl;
+            }
             if(element.findRed(img)) {
                 stopFlag = true;
                 // std::cout << "Found red." << std::endl;
@@ -96,11 +96,11 @@ int main(void)
                 wonderEchoSend(0xFF, 0x01);
                 start_time = std::chrono::high_resolution_clock::now(); // 重置计时
                 time_flag = true;
-                // std::cout << "Found sidewalk." << std::endl;
+                std::cout << "Found sidewalk." << std::endl;
             }
             else if(element.findCross(img, lLine, rLine)) { // 十字需要自己根据车辆修改解决方案
-                // element.crossDeal(mLine, foresee);
-                // std::cout << "Detected crosswalk." << std::endl;
+                element.crossDeal(mLine);
+                std::cout << "Detected crosswalk." << std::endl;
             }            
             else if(time_flag){
                 auto now = std::chrono::high_resolution_clock::now();
@@ -110,12 +110,12 @@ int main(void)
                     printf("斑马线停车中 (%lds)\n", elapsed);
                     stopFlag = true;
                 } 
-                else if (elapsed >= 3 && elapsed <= 6) {
+                else if (elapsed >= 3 && elapsed <= 60) {
                     printf("准备继续行驶 (%lds)\n", elapsed);
                     stopFlag = false;
                     // motorController[0]->updateduty(...); // 恢复行驶
                 } 
-                else { // elapsed > 6
+                else { // elapsed > 60
                     printf("时间重置 (%lds)\n", elapsed);
                     time_flag = 0;
                 }
