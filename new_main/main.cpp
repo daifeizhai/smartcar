@@ -69,9 +69,12 @@ int main(void)
         std::vector<int> lLine, rLine, mLine;
         auto start_time = std::chrono::high_resolution_clock::now(); // 重置计时
         bool time_flag = false;
+        auto red_stop_start = std::chrono::high_resolution_clock::now();
+        bool red_stop_flag = false;
         // 主循环，直到用户输入 Ctrl+C
         while (running.load()) {
             // std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            bool frameDisplayed = false;
             cap >> rawImg;
             if (rawImg.empty()) {
                 std::cerr << "frame is empty" << std::endl;
@@ -84,13 +87,24 @@ int main(void)
             imgProcess.getBorder(binarizeImg, lLine, rLine, mLine);
             // imgProcess.getBorder1(binarizeImg, lLine, rLine, mLine);
 
-            // 自己选择是否打开
-            if (element.find_circle_and_inner_contours(img)) {
-                 std::cout << "Found a circle with inner contours." << std::endl;
-            }
+            // // 自己选择是否打开
+            // if (element.find_circle_and_inner_contours(img)) {
+            //      std::cout << "Found a circle with inner contours." << std::endl;
+            // }
             if(element.findRed(img)) {
+                red_stop_start = std::chrono::high_resolution_clock::now();
+                red_stop_flag = true;
                 stopFlag = true;
-                // std::cout << "Found red." << std::endl;
+                std::cout << "Found red." << std::endl;
+            }
+            else if(red_stop_flag) {
+                auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(
+                    std::chrono::high_resolution_clock::now() - red_stop_start).count();
+                if (elapsed <= 0) {
+                    stopFlag = true;
+                } else {
+                    red_stop_flag = false;
+                }
             }
             else if(element.findSidewalk(img) && !time_flag) {
                 wonderEchoSend(0xFF, 0x01);
@@ -110,13 +124,14 @@ int main(void)
                     printf("斑马线停车中 (%lds)\n", elapsed);
                     imgProcess.showCrosswalkText();
                     stopFlag = true;
-                } 
-                else if (elapsed >= 3 && elapsed <= 60) {
-                    printf("准备继续行驶 (%lds)\n", elapsed);
+                    frameDisplayed = true;
+                }
+                else if (elapsed >= 3 && elapsed <= 50) {
+                    //printf("准备继续行驶 (%lds)\n", elapsed);
                     stopFlag = false;
                     // motorController[0]->updateduty(...); // 恢复行驶
                 } 
-                else { // elapsed > 60
+                else { // elapsed > 50
                     printf("时间重置 (%lds)\n", elapsed);
                     time_flag = 0;
                 }
@@ -124,10 +139,9 @@ int main(void)
             else{
                 stopFlag = false;
             }
-
             servoControl.servoControl(mLine);
             // std::cout << "stopFlag: " << stopFlag << std::endl;
-            if (readFlag(showImg_file)) {
+            if (!frameDisplayed && readFlag(showImg_file)) {
                 imgProcess.showImg(binarizeImg, lLine, rLine, mLine);
             }
             imgProcess.fpsUpdate();

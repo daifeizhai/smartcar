@@ -99,10 +99,11 @@ bool Element::findRed(cv::Mat &img,
     cv::Mat hsvImg, mask;
     cv::cvtColor(img, hsvImg, cv::COLOR_BGR2HSV);
 
-    // 定义红色的HSV范围（可能需要根据实际情况调整）
-    cv::Scalar lowerRed(121, 180, 156);
-    cv::Scalar upperRed(180, 224, 226);
-    inRange(hsvImg, lowerRed, upperRed, mask);
+    // 红色在HSV中首尾分离，需要两个区间合并
+    cv::Mat mask1, mask2;
+    inRange(hsvImg, cv::Scalar(0, 80, 30), cv::Scalar(15, 255, 255), mask1);     // 低红
+    inRange(hsvImg, cv::Scalar(160, 80, 30), cv::Scalar(180, 255, 255), mask2);  // 高红
+    cv::bitwise_or(mask1, mask2, mask);
 
     cv::Mat kernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
     cv::morphologyEx(mask, mask, cv::MORPH_CLOSE, kernel);
@@ -115,7 +116,7 @@ bool Element::findRed(cv::Mat &img,
     for (auto &cnt : contours) {
         double area = cv::contourArea(cnt);
         if (area < min_area || area > max_area) continue; // 去噪声
-        std::cout << "Contour area: " << area << std::endl;
+        //std::cout << "Contour area: " << area << std::endl;
 
         double perimeter = cv::arcLength(cnt, true);
         if (perimeter < 1e-6)
@@ -127,8 +128,9 @@ bool Element::findRed(cv::Mat &img,
 
         redCnt.push_back(cnt);
         contourCount++;
+        std::cout<<contourCount<<std::endl;
     }
-    if (contourCount == 3){
+    if (contourCount >= 3){
         std::cout << "红灯" << std::endl;
         return true;
     }
@@ -153,7 +155,7 @@ bool Element::findSidewalk(cv::Mat &frame,
     cv::Mat whiteMask;
     inRange(hsvImage, lowerWhite, upperWhite, whiteMask);
 
-    cv::Mat kernel = getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
+    cv::Mat kernel = getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
     morphologyEx(whiteMask, whiteMask, cv::MORPH_OPEN, kernel);
     morphologyEx(whiteMask, whiteMask, cv::MORPH_CLOSE, kernel);
 

@@ -28,13 +28,13 @@ public:
 
     bool findRed(
         cv::Mat &img, 
-        double min_area = 10, 
-        double max_area = 1000, 
-        double circularity_thresh= 0.5);
+        double min_area = 100, 
+        double max_area = 2000, 
+        double circularity_thresh= 0.3);
 
     bool findSidewalk(
                     cv::Mat &frame,
-                    double min_area = 15.0);    
+                    double min_area = 20.0);    
 
     std::vector<cv::Rect> crossRect;
 
